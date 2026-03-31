@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="gu2.mapper.MemberTrainingRecordMapper">
+
+    <!-- 原来的保留不动 -->
+    <select id="selectStatistics" resultType="gu2.vo.TrainingStatisticsVO">
+        SELECT
+        m.id AS memberId,
+        m.name AS memberName,
+        COUNT(r.id) AS trainingCount,
+        COALESCE(SUM(r.training_hours), 0) AS totalHours,
+        ROUND(
+        CASE WHEN COUNT(r.id) > 0 THEN COALESCE(SUM(r.attendance), 0) / COUNT(r.id) * 100 ELSE 0 END,
+        1
+        ) AS attendanceRate
+        FROM member_training_record r
+        INNER JOIN member m ON r.member_id = m.id
+        INNER JOIN user u ON m.user_id = u.id
+        WHERE
+        r.training_date BETWEEN #{startDate} AND #{endDate}
+        <if test="playerType != null and playerType != 'all'">
+            AND u.role = #{playerType}
+        </if>
+        GROUP BY m.id, m.name
+    </select>
+
+    <!-- 新增：正确 Map 查询 -->
+    <select id="selectStatisticsMap" resultType="java.util.Map">
+        SELECT
+        m.id AS memberId,
+        m.name AS memberName,
+        COUNT(r.id) AS trainingCount,
+        COALESCE(SUM(r.training_hours), 0) AS totalHours,
+        ROUND(
+        CASE WHEN COUNT(r.id) > 0 THEN COALESCE(SUM(r.attendance), 0) / COUNT(r.id) * 100 ELSE 0 END,
+        1
+        ) AS attendanceRate
+        FROM member_training_record r
+        INNER JOIN member m ON r.member_id = m.id
+        INNER JOIN user u ON m.user_id = u.id
+        WHERE
+        r.training_date BETWEEN #{startDate} AND #{endDate}
+        <if test="playerType != null and playerType != 'all'">
+            AND u.role = #{playerType}
+        </if>
+        GROUP BY m.id, m.name
+    </select>
+
+    <select id="selectRecordWithoutScore" resultType="gu2.entity.MemberTrainingRecord">
+        SELECT id,member_id,member_name,training_plan_id,training_date,training_hours,attendance
+        FROM member_training_record
+        <where>
+            <if test="memberId != null">
+                AND member_id = #{memberId}
+            </if>
+            <if test="startDate != null and endDate != null">
+                AND training_date BETWEEN #{startDate} AND #{endDate}
+            </if>
+        </where>
+        ORDER BY training_date DESC
+    </select>
+
+    <!-- 新增：修复报错的方法 -->
+    <select id="selectStatisticsAll" resultType="java.util.Map">
+        SELECT
+            m.id AS memberId,
+            m.name AS memberName,
+            COUNT(r.id) AS trainingCount,
+            COALESCE(SUM(r.training_hours), 0) AS totalHours,
+            ROUND(
+                    CASE WHEN COUNT(r.id) > 0 THEN COALESCE(SUM(r.attendance), 0) / COUNT(r.id) * 100 ELSE 0 END,
+                    1
+            ) AS attendanceRate
+        FROM member_training_record r
+                 INNER JOIN member m ON r.member_id = m.id
+        WHERE
+            r.training_date BETWEEN #{startDate} AND #{endDate}
+        GROUP BY m.id, m.name
+    </select>
+
+</mapper>

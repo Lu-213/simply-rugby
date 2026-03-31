@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="gu2.mapper.MemberMapper">
+
+    <!-- 结果映射：member + 关联 user，一次查询解决 N+1 -->
+    <resultMap id="MemberUserResultMap" type="gu2.entity.Member">
+        <!-- member 表字段映射 -->
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="name" property="name"/>
+        <result column="gender" property="gender"/>
+        <result column="age" property="age"/>
+        <result column="phone" property="phone"/>
+        <result column="email" property="email"/>
+        <result column="join_time" property="joinTime"/>
+        <result column="payment_amount" property="paymentAmount"/>
+        <result column="paid_amount" property="paidAmount"/>
+        <result column="payment_status" property="paymentStatus"/>
+        <result column="avatar" property="avatar"/>
+        <result column="last_pay_time" property="lastPayTime"/>
+        <result column="pay_expire_time" property="payExpireTime"/>
+
+        <!-- 关联 User 对象 -->
+        <association property="user" javaType="gu2.entity.User">
+            <id column="u_id" property="id"/>
+            <result column="u_name" property="name"/>
+            <result column="u_password" property="password"/>
+            <result column="u_salt" property="salt"/>
+            <result column="u_avatar" property="avatar"/>
+            <result column="u_secret_answer" property="secretAnswer"/>
+            <result column="u_role" property="role"/>
+        </association>
+    </resultMap>
+
+    <!-- 优化后的查询：一次 SQL 联表查询，避免 N+1 -->
+    <select id="selectNormalMembers" resultMap="MemberUserResultMap">
+        SELECT
+        m.*,
+        u.id AS u_id,
+        u.name AS u_name,
+        u.password AS u_password,
+        u.salt AS u_salt,
+        u.avatar AS u_avatar,
+        u.secret_answer AS u_secret_answer,
+        u.role AS u_role
+        FROM member m
+        INNER JOIN user u ON m.user_id = u.id
+        WHERE u.role NOT IN ('ADMIN', 'COACH', 'CHAIRMAN', 'MEMBER_ASSISTANT', 'FIXTURE_ASSISTANT')
+
+        <if test="occupiedIds != null and occupiedIds.size() > 0">
+            AND m.id NOT IN
+            <foreach collection="occupiedIds" open="(" separator="," close=")" item="id">
+                #{id}
+            </foreach>
+        </if>
+    </select>
+
+</mapper>

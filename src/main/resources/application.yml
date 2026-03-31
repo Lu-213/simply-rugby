@@ -1,0 +1,53 @@
+# 服务器配置
+server:
+  port: 8001
+  servlet:
+    context-path: /
+  # 新增：强制字符编码
+  encoding:
+    charset: UTF-8
+    force: true
+
+# Spring核心配置
+spring:
+  application:
+    name: gu2
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 核心修改：添加 allowPublicKeyRetrieval=true 参数
+    url: jdbc:mysql://localhost:3306/gu2?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+    type: com.zaxxer.hikari.HikariDataSource
+  web:
+    resources:
+      static-locations: classpath:/static/
+      add-mappings: true
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 10MB
+
+# 统一文件上传配置
+file:
+  upload:
+    path: C:/Users/Luzhaojie/IdeaProjects/simply-rugby/uploads
+  access:
+    prefix: /avatar/
+
+# MyBatis-Plus配置
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: assign_id
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: gu2.entity
+
+# 新增：日志配置（方便排查跨域问题）
+logging:
+  level:
+    org.springframework.web.cors: DEBUG
+    org.springframework.web.servlet: INFO

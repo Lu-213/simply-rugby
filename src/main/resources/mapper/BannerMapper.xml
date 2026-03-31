@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 重点：namespace 必须和你的 Mapper 接口全类名完全一致 -->
+<mapper namespace="gu2.mapper.BannerMapper">
+
+    <!-- 重点：id="getList" 必须和接口中的方法名一致，parameterType 是参数类型，resultType 是返回类型 -->
+    <select id="getList" parameterType="java.lang.String" resultType="gu2.entity.Banner">
+        SELECT
+        id,
+        name AS title,  <!-- 如果你实体类用的是 name，前端要 title，这里做字段映射 -->
+        imageUrl,
+        sort
+        FROM banner  <!-- 数据库表名，要和你的实际表名一致 -->
+        WHERE 1=1
+        <if test="keyWords != null and keyWords != ''">
+            AND (name LIKE CONCAT('%', #{keyWords}, '%') OR imageUrl LIKE CONCAT('%', #{keyWords}, '%'))
+        </if>
+        ORDER BY sort ASC
+    </select>
+
+</mapper>
